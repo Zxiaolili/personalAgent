@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Personal Agent</title>
+    <link rel="stylesheet" href="/app.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <header class="top">
+        <div class="brand">
+          <span class="logo" aria-hidden="true">◆</span>
+          <div>
+            <h1>Personal Agent</h1>
+            <p class="tagline">深度对话 · 日记与笔记 · 语音 · 可检索记忆</p>
+          </div>
+        </div>
+        <div class="status" id="status" role="status"></div>
+      </header>
+
+      <main class="workspace" id="workspace">
+        <nav class="tab-rail" role="tablist" aria-label="功能切换">
+          <button
+            type="button"
+            class="tab-btn"
+            role="tab"
+            id="tab-chat"
+            aria-selected="true"
+            aria-controls="panel-chat"
+            data-tab="chat"
+          >
+            <span class="tab-icon" aria-hidden="true">💬</span>
+            <span class="tab-label">对话</span>
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            role="tab"
+            id="tab-diary"
+            aria-selected="false"
+            aria-controls="panel-diary"
+            data-tab="diary"
+          >
+            <span class="tab-icon" aria-hidden="true">📝</span>
+            <span class="tab-label">日记</span>
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            role="tab"
+            id="tab-audio"
+            aria-selected="false"
+            aria-controls="panel-audio"
+            data-tab="audio"
+          >
+            <span class="tab-icon" aria-hidden="true">🎙</span>
+            <span class="tab-label">语音</span>
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            role="tab"
+            id="tab-memory"
+            aria-selected="false"
+            aria-controls="panel-memory"
+            data-tab="memory"
+          >
+            <span class="tab-icon" aria-hidden="true">📚</span>
+            <span class="tab-label">记忆</span>
+          </button>
+        </nav>
+
+        <div class="tab-panels">
+          <section
+            class="panel tab-panel is-active chat-panel"
+            id="panel-chat"
+            role="tabpanel"
+            aria-labelledby="tab-chat"
+          >
+            <div class="panel-head">
+              <h2 id="chat-title">对话</h2>
+              <button type="button" class="btn ghost" id="btn-clear-chat">清空本轮</button>
+            </div>
+            <div class="chat-log" id="chat-log" aria-live="polite"></div>
+            <form class="chat-form" id="chat-form">
+              <label class="sr-only" for="chat-input">消息</label>
+              <textarea
+                id="chat-input"
+                rows="3"
+                placeholder="输入消息…（Enter 发送，Shift+Enter 换行）"
+                autocomplete="off"
+              ></textarea>
+              <div class="chat-actions chat-actions--row">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="chat-use-memory" />
+                  <span>结合记忆回答</span>
+                </label>
+                <button type="submit" class="btn primary" id="btn-send">发送</button>
+              </div>
+            </form>
+          </section>
+
+          <section
+            class="panel tab-panel diary-panel"
+            id="panel-diary"
+            role="tabpanel"
+            aria-labelledby="tab-diary"
+          >
+            <div class="panel-head">
+              <h2 id="diary-title">日记上传</h2>
+            </div>
+            <p class="hint">保存后将写入个人记忆，对话时可被检索引用。</p>
+            <form class="stack" id="diary-form">
+              <label>
+                <span>标题（可选）</span>
+                <input type="text" name="title" placeholder="例如：周一复盘" />
+              </label>
+              <label>
+                <span>心情（可选）</span>
+                <input type="text" name="mood" placeholder="例如：平静" />
+              </label>
+              <label>
+                <span>正文</span>
+                <textarea name="text" rows="10" required placeholder="今天发生了什么、想法、待办…"></textarea>
+              </label>
+              <button type="submit" class="btn primary">保存到记忆</button>
+            </form>
+
+            <hr class="panel-divider" />
+
+            <div class="panel-head panel-head--sub">
+              <h3 id="note-title">笔记 / 长段落</h3>
+            </div>
+            <p class="hint">
+              适合直接粘贴日记节选、随想、复制来的长文；与上方结构化日记区分，检索时同样会参与命中。
+            </p>
+            <form class="stack" id="note-form">
+              <label>
+                <span>标题（可选）</span>
+                <input type="text" name="title" placeholder="例如：关于工作的零碎想法" />
+              </label>
+              <label>
+                <span>正文</span>
+                <textarea name="text" rows="12" required placeholder="粘贴或输入任意长段落…"></textarea>
+              </label>
+              <button type="submit" class="btn primary">保存为笔记</button>
+            </form>
+          </section>
+
+          <section
+            class="panel tab-panel audio-panel"
+            id="panel-audio"
+            role="tabpanel"
+            aria-labelledby="tab-audio"
+          >
+            <div class="panel-head">
+              <h2 id="audio-title">语音转文字</h2>
+            </div>
+
+            <div class="stt-block">
+              <h3 class="stt-block-title">浏览器识别（推荐）</h3>
+              <p class="hint">
+                使用系统/浏览器的语音识别，不调用大模型、无需 Whisper。推荐 Chrome / Edge；需允许麦克风。
+              </p>
+              <p class="hint stt-unsupported" id="browser-stt-unsupported" hidden>
+                当前浏览器不支持 Web Speech API，请换用 Chrome 或 Edge，或展开下方「服务端转写」。
+              </p>
+              <div class="audio-row">
+                <button type="button" class="btn primary" id="btn-browser-stt-start">开始说话</button>
+                <button type="button" class="btn" id="btn-browser-stt-stop" disabled>停止</button>
+              </div>
+              <p class="rec-state" id="browser-stt-state">未在识别</p>
+              <label class="stt-text-label">
+                <span>识别结果（可编辑）</span>
+                <textarea id="browser-stt-text" rows="6" placeholder="开始说话后，文字会出现在这里…"></textarea>
+              </label>
+              <button type="button" class="btn primary" id="btn-browser-stt-save">保存到记忆</button>
+            </div>
+
+            <details class="stt-advanced">
+              <summary>服务端转写（可选）</summary>
+              <p class="hint">
+                录制音频后由服务器调用 Whisper 类接口；需配置 OPENAI_WHISPER_BASE_URL 等。百炼聊天地址不能用于此项。
+              </p>
+              <div class="audio-row">
+                <button type="button" class="btn danger" id="btn-rec-start">开始录音</button>
+                <button type="button" class="btn" id="btn-rec-stop" disabled>停止并上传</button>
+              </div>
+              <p class="rec-state" id="rec-state">未在录音</p>
+            </details>
+          </section>
+
+          <section
+            class="panel tab-panel memory-panel"
+            id="panel-memory"
+            role="tabpanel"
+            aria-labelledby="tab-memory"
+          >
+            <div class="panel-head">
+              <h2 id="mem-title">近期记忆</h2>
+              <button type="button" class="btn ghost" id="btn-refresh-mem">刷新</button>
+            </div>
+            <p class="hint">
+              条目来自记忆工作区（MEMORY.md + 按日笔记）、笔记/日记/语音与对话摘要。对话里勾选「结合记忆回答」或提到回忆、复盘等，会加载更多近期条目与关键词命中。
+            </p>
+            <ul class="mem-list mem-list--full" id="mem-list"></ul>
+          </section>
+        </div>
+      </main>
+    </div>
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
